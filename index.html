@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 7 — Quiz 6–10</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #EEF2F7;
+    color: #1A2233;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+  }
+
+  .quiz-wrapper {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .quiz-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-header .tag {
+    display: inline-block;
+    background: #1A56DB;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.75rem;
+    border-radius: 3px;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-header h1 {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    color: #0F1A2E;
+  }
+
+  .progress-bar-wrap {
+    background: #D8E2EF;
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #1A56DB;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.75rem;
+    color: #7A8DAA;
+    text-align: right;
+    margin-bottom: 1.2rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .card-top {
+    padding: 1.4rem 1.6rem 1.2rem;
+    border-bottom: 1px solid #EEF1F6;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+  .q-num-badge {
+    background: #1A56DB;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+  }
+
+  .stem {
+    font-size: 0.95rem;
+    line-height: 1.72;
+    color: #2A3550;
+  }
+  .stem em { font-style: italic; color: #1A56DB; }
+
+  .options {
+    padding: 1.2rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
+    background: #F7F9FC;
+    border: 1.5px solid #DDE4EF;
+    border-radius: 9px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #2A3550;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #1A56DB;
+    background: #EEF4FF;
+    transform: translateY(-1px);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn .lbl {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: #9AAABF;
+    min-width: 1.4rem;
+    padding-top: 0.05rem;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    border-color: #16A34A;
+    background: #F0FDF4;
+  }
+  .option-btn.correct .lbl { color: #16A34A; }
+
+  .option-btn.wrong {
+    border-color: #DC2626;
+    background: #FEF2F2;
+  }
+  .option-btn.wrong .lbl { color: #DC2626; }
+
+  .option-btn em { font-style: italic; color: #1A56DB; }
+
+  .feedback {
+    display: none;
+    margin: 0 1.6rem 1.2rem;
+    border-radius: 9px;
+    padding: 1rem 1.1rem;
+    font-size: 0.87rem;
+    line-height: 1.65;
+    border-left: 4px solid #16A34A;
+    background: #F0FDF4;
+    color: #14532D;
+    animation: fadeIn 0.25s ease;
+  }
+  .feedback.wrong-fb {
+    border-color: #DC2626;
+    background: #FEF2F2;
+    color: #7F1D1D;
+  }
+  .feedback.show { display: block; }
+  .feedback strong { font-weight: 700; }
+  .feedback em { font-style: italic; color: #1A56DB; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-bottom {
+    padding: 1rem 1.6rem 1.4rem;
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #EEF1F6;
+  }
+
+  .btn-next {
+    display: none;
+    background: #1A56DB;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-next:hover { background: #1446B8; transform: translateY(-1px); }
+  .btn-next.show { display: inline-block; }
+
+  .score-screen {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1.6rem;
+  }
+  .score-screen.show { display: block; }
+  .score-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #EEF4FF;
+    border: 4px solid #1A56DB;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.2rem;
+  }
+  .score-circle .big { font-size: 1.8rem; font-weight: 700; color: #1A56DB; line-height: 1; }
+  .score-circle .small { font-size: 0.65rem; color: #7A8DAA; }
+  .score-screen h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .score-screen p { font-size: 0.88rem; color: #5A6A85; margin-bottom: 1.4rem; }
+  .btn-restart {
+    background: #1A56DB;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-restart:hover { background: #1446B8; }
+</style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+  <div class="quiz-header">
+    <div class="tag">Clase 7 · Preguntas 6–10</div>
+    <h1>Evaluación Formativa &amp; Retroalimentación</h1>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Pregunta 6 de 10</div>
+
+  <div class="card" id="quizCard">
+    <div id="questionArea">
+      <div class="card-top">
+        <div class="q-meta">
+          <span class="q-num-badge" id="qNumBadge">Q6</span>
+        </div>
+        <p class="stem" id="qStem"></p>
+      </div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <div class="card-bottom">
+        <button class="btn-next" id="btnNext">Siguiente →</button>
+      </div>
+    </div>
+
+    <div class="score-screen" id="scoreScreen">
+      <div class="score-circle">
+        <span class="big" id="scoreNum">0</span>
+        <span class="small">/ 5</span>
+      </div>
+      <h2 id="scoreTitle"></h2>
+      <p id="scoreMsg"></p>
+      <button class="btn-restart" onclick="restartQuiz()">Reintentar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    num: 6,
+    stem: "During a debate in English, a teacher circulates silently and writes in her notepad: <em>\"he don't / I am agree / she make.\"</em> After the debate, she writes these sentences on the board without revealing who said them and asks the class: <em>\"What's wrong with each of these sentences? How would you correct them?\"</em> Which correction technique is this?",
+    options: [
+      "A) Peer correction during the activity — students correct each other in real time.",
+      "B) Delayed correction — the teacher collects errors during a fluency activity and addresses them collectively at the end, without interrupting communication or identifying the speakers.",
+      "C) Metalinguistic feedback — the teacher gives grammar clues to help students identify the errors."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — La corrección diferida preserva la fluidez durante la actividad comunicativa (el debate no se interrumpe) y convierte los errores en material pedagógico colectivo al final de la clase. No revelar quién cometió los errores protege la autoestima. Esta es la técnica más recomendada para actividades de <em>fluency</em> como debates, role plays y conversaciones libres."
+  },
+  {
+    num: 7,
+    stem: "A teacher says to a student who just said <em>\"I goed to the store\"</em>: <em>\"You WENT to the store? I didn't understand — can you say that again?\"</em> The student pauses and repeats correctly: <em>\"I went to the store.\"</em> Which technique is the teacher using?",
+    options: [
+      "A) Recast — the teacher reformulated the utterance with the correct form.",
+      "B) Elicitation — the teacher asked a question to guide the student to self-correct.",
+      "C) Clarification request — the teacher feigns misunderstanding to prompt the student to reformulate the utterance, indirectly signaling that something was wrong."
+    ],
+    correct: 2,
+    explanation: "<strong>Respuesta: C</strong> — La clarification request es una técnica sutil donde el docente finge no haber entendido para que el estudiante intente de nuevo. La señal <em>\"I didn't understand\"</em> comunica indirectamente que algo estuvo mal sin identificar el error explícitamente. El recast (A) daría la forma correcta directamente. La elicitación (B) haría una pregunta gramatical para guiar al estudiante."
+  },
+  {
+    num: 8,
+    stem: "A teacher validates as correct the sentence <em>\"She go to school\"</em> written by a student, saying <em>\"Very good!\"</em> Which type of feedback does this represent, and what is its consequence?",
+    options: [
+      "A) Elementary feedback — it is limited because it doesn't explain why the sentence is correct.",
+      "B) Incorrect feedback — the teacher provides wrong information, validating a defective performance, which causes the student to fix an error as a valid rule.",
+      "C) Reflective feedback — the student is encouraged to continue producing independently."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — La retroalimentación incorrecta ocurre cuando el docente valida como correcto un desempeño defectuoso. Su consecuencia es el daño pedagógico: el estudiante interioriza el error como regla válida (<em>\"She go to school\" = correcto</em>) y lo fosiliza. Es el nivel más perjudicial de retroalimentación, ya que activamente refuerza el error en lugar de corregirlo."
+  },
+  {
+    num: 9,
+    stem: "A school wants to place 50 new English students into the appropriate level groups (beginner, elementary, intermediate, upper-intermediate) before the semester begins. Which type of assessment should the school use?",
+    options: [
+      "A) Diagnostic assessment — to identify what students already know about the topics they will study this semester.",
+      "B) Placement test — to determine the current level of each student's English proficiency in order to assign them to the appropriate group.",
+      "C) Proficiency test — to measure students' overall mastery of English independently of any specific course."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — El placement test se aplica al inicio de un curso para ubicar al estudiante en el nivel correcto — no evalúa lo que aprendió sino su nivel actual para decidir en qué grupo debe estar. El diagnóstico (A) identifica saberes previos sobre temas específicos que se van a enseñar. La prueba de proficiencia (C) mide dominio global del idioma independientemente de cualquier programa — como el IELTS o el Cambridge."
+  },
+  {
+    num: 10,
+    stem: "A student is preparing for a job interview and asks: <em>\"What test should I take to prove my English level to employers in another country?\"</em> Which assessment should the teacher recommend?",
+    options: [
+      "A) A placement test — to identify which English course the student should enroll in before the interview.",
+      "B) A diagnostic test — to identify the student's knowledge gaps and design a personalized study plan.",
+      "C) A proficiency test such as IELTS or Cambridge B2 First — which measures overall language mastery independently of any specific course and is recognized internationally."
+    ],
+    correct: 2,
+    explanation: "<strong>Respuesta: C</strong> — La prueba de proficiencia mide el nivel global de dominio del idioma de forma independiente de cualquier curso o programa específico. Su resultado es válido en contextos laborales e internacionales porque no depende de lo que el estudiante estudió en un programa particular, sino de lo que puede hacer con el idioma. IELTS y Cambridge son exactamente ese tipo de prueba."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  answered = false;
+
+  document.getElementById('qNumBadge').textContent = 'Q' + q.num;
+  document.getElementById('qStem').innerHTML = q.stem;
+
+  const optionsEl = document.getElementById('qOptions');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="lbl">${['A','B','C'][i]})</span><span>${opt.replace(/^[ABC]\) /, '')}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    optionsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  document.getElementById('btnNext').classList.remove('show');
+
+  const pct = (idx / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Pregunta ${q.num} de 10`;
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === q.correct;
+  if (isCorrect) score++;
+
+  btns[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[q.correct].classList.add('correct');
+
+  const fb = document.getElementById('qFeedback');
+  fb.innerHTML = q.explanation;
+  fb.className = 'feedback show' + (isCorrect ? '' : ' wrong-fb');
+
+  document.getElementById('btnNext').classList.add('show');
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  current++;
+  if (current < questions.length) {
+    renderQuestion(current);
+  } else {
+    showScore();
+  }
+});
+
+function showScore() {
+  document.getElementById('questionArea').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = '¡Completado!';
+
+  const screen = document.getElementById('scoreScreen');
+  screen.classList.add('show');
+  document.getElementById('scoreNum').textContent = score;
+
+  const pct = (score / questions.length) * 100;
+  let title, msg;
+  if (pct === 100) {
+    title = '¡Perfecto! 🎉';
+    msg = 'Dominaste todas las preguntas 6–10 de la Clase 7.';
+  } else if (pct >= 60) {
+    title = '¡Buen trabajo!';
+    msg = 'Repasa las preguntas que fallaste y vuelve a intentarlo.';
+  } else {
+    title = 'Sigue practicando';
+    msg = 'Revisa la teoría de la Clase 7 y vuelve a intentarlo.';
+  }
+  document.getElementById('scoreTitle').textContent = title;
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById('questionArea').style.display = 'block';
+  document.getElementById('scoreScreen').classList.remove('show');
+  renderQuestion(0);
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
